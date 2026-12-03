@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dinner With Me?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, playful, a little cheeky
+   IDEA: a simple place setting
+   PICTURE: a line-drawn plate with fork and knife
+   COLOUR and TYPE: soft plain ground, white card, green accent; Great Vibes + Inter
+   LAYOUT: one centred card on one screen; the No button jumps around inside the card */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f5f1ee,#151112);--line:light-dark(#e6dfdb,#2e2629);
+  --card:light-dark(#ffffff,#1b1214);--ink:light-dark(#2a1214,#fbeef0);
+  --soft:light-dark(#6b4a4d,#c9adb1);--yes:#2f8f4e;--yesd:#22713b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;height:100dvh}
+body{margin:0;color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow:hidden;
+  background:var(--bg);display:grid;place-items:center;
+  padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+.card{position:relative;width:min(400px,100%);height:min(720px,100%);
+  display:flex;flex-direction:column;justify-content:center;background:var(--card);border-radius:28px;
+  padding:clamp(22px,5vw,38px);text-align:center;border:1px solid var(--line);box-shadow:0 10px 30px -18px rgba(0,0,0,.25)}
+svg.plate{width:min(170px,50vw);height:auto;display:block;margin:0 auto 28px;color:var(--soft)}
+h1{font-family:"Great Vibes",cursive;font-weight:400;font-size:clamp(56px,16vw,72px);
+  line-height:1.05;margin:0 0 36px;text-wrap:balance}
+p{margin:0 auto 22px;color:var(--soft);max-width:34ch}
+.row{display:flex;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap;min-height:64px}
+button{font:500 16px/1 Inter,system-ui,sans-serif;border:0;border-radius:999px;cursor:pointer;
+  min-height:44px;padding:10px 24px;transition:transform .15s}
+button:focus-visible{outline:3px solid #f2b705;outline-offset:3px}
+#yes{background:var(--yes);color:#fff}
+#yes:hover{filter:brightness(1.08)}
+#no{background:transparent;border:1.5px solid light-dark(#4a4a4a,#9a9a9a);color:var(--ink);z-index:5;
+  transition:left .25s ease,top .25s ease}
+#no.free{position:absolute}
+.hint{font-size:14px;color:var(--soft);margin:16px 0 0;min-height:1.5em}
+.done{display:none}
+.card.yes .ask{display:none}.card.yes .done{display:block}
+.done h1{color:var(--yes)}
+.heart{position:fixed;pointer-events:none;width:22px;height:22px;z-index:9;animation:fall 2.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(260deg);opacity:.2}}
+@media(prefers-reduced-motion:reduce){.heart{animation:none}#no{transition:none}.heart{display:none}}
+</style>
+</head>
+<body>
+<main class="card" id="card">
+  <svg class="plate" viewBox="0 0 200 120" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+    <circle cx="100" cy="60" r="44"/>
+    <circle cx="100" cy="60" r="30"/>
+    <path d="M36 22v76M30 22v20a6 6 0 0 0 12 0V22"/>
+    <path d="M164 98V22c8 6 9 26 0 38"/>
+  </svg>
+
+  <section class="ask">
+    <h1>Dinner<br>Invitation</h1>
+    <div class="row" id="row">
+      <button id="yes" type="button">Yes!</button>
+      <button id="no" type="button">No</button>
+    </div>
+  </section>
+
+  <section class="done" aria-live="polite">
+    <h1>It's a date!</h1>
+    <p>Please respond in WeChat to confirm.</p>
+  </section>
+</main>
+
+<script>
+{
+  const card = document.getElementById('card');
+  const yes = document.getElementById('yes');
+  const no = document.getElementById('no');
+  let tries = 0;
+
+  function escape(px, py) {
+    const pad = 14;
+    const c = card.getBoundingClientRect();
+    if (!no.classList.contains('free')) {
+      const r = no.getBoundingClientRect();
+      no.style.left = (r.left - c.left) + 'px';
+      no.style.top = (r.top - c.top) + 'px';
+      no.classList.add('free');
+      no.offsetWidth;
+    }
+    const blocks = [yes, card.querySelector('.plate'), card.querySelector('.ask h1')].map(function (el) { return el.getBoundingClientRect(); });
+    const w = no.offsetWidth, h = no.offsetHeight;
+    const maxX = card.clientWidth - w - pad;
+    const maxY = card.clientHeight - h - pad;
+    const qx = px - c.left, qy = py - c.top;
+    let x, y, guard = 0;
+    do {
+      x = pad + Math.random() * Math.max(0, maxX - pad);
+      y = pad + Math.random() * Math.max(0, maxY - pad);
+      guard++;
+      const hitsYes = blocks.some(function (b) {
+        const bl = b.left - c.left, bt = b.top - c.top;
+        return x < bl + b.width + 8 && x + w > bl - 8 && y < bt + b.height + 8 && y + h > bt - 8;
+      });
+      const nearPointer = Math.hypot(x + w / 2 - qx, y + h / 2 - qy) < 110;
+      if (!hitsYes && !nearPointer) break;
+    } while (guard < 60);
+    no.style.left = x + 'px';
+    no.style.top = y + 'px';
+    tries++;
+  }
+
+  function fromEvent(e) {
+    const t = e.touches && e.touches[0];
+    const px = t ? t.clientX : (e.clientX ?? 0);
+    const py = t ? t.clientY : (e.clientY ?? 0);
+    escape(px, py);
+  }
+
+  no.addEventListener('mouseenter', fromEvent);
+  no.addEventListener('pointerdown', function (e) { e.preventDefault(); fromEvent(e); });
+  no.addEventListener('touchstart', function (e) { e.preventDefault(); fromEvent(e); }, { passive: false });
+  no.addEventListener('click', function (e) {
+    e.preventDefault();
+    const r = no.getBoundingClientRect();
+    escape(r.left, r.top);
+  });
+  no.addEventListener('focus', function () {
+    const r = no.getBoundingClientRect();
+    escape(r.left, r.top);
+    yes.focus();
+  });
+
+  /* also dodge when the cursor merely gets close */
+  document.addEventListener('mousemove', function (e) {
+    const r = no.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    if (Math.hypot(e.clientX - cx, e.clientY - cy) < 70) escape(e.clientX, e.clientY);
+  });
+
+  window.addEventListener('resize', function () {
+    if (no.classList.contains('free')) { const c = card.getBoundingClientRect(); escape(c.left + c.width / 2, c.top + c.height / 2); }
+  });
+
+  const heartSvg = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 21l-9-8.5A5.5 5.5 0 0 1 12 5a5.5 5.5 0 0 1 9 7.5z" fill="#e2575f"/></svg>');
+
+  yes.addEventListener('click', function () {
+    card.classList.add('yes');
+    no.style.display = 'none';
+    for (let i = 0; i < 40; i++) {
+      const img = document.createElement('img');
+      img.src = heartSvg;
+      img.alt = '';
+      img.className = 'heart';
+      img.style.left = Math.random() * 100 + 'vw';
+      img.style.top = -30 - Math.random() * 200 + 'px';
+      img.style.animationDelay = Math.random() * 0.8 + 's';
+      document.body.appendChild(img);
+      setTimeout(function () { img.remove(); }, 3600);
+    }
+  });
+}
+</script>
+</body>
+</html>
