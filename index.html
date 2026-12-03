@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Dinner With Me?</title>
+<title>Dinner Invitation</title>
+<meta name="description" content="You're invited to dinner.">
+<meta property="og:title" content="Dinner Invitation">
+<meta property="og:description" content="You're invited to dinner.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -16,7 +19,7 @@
 :root{color-scheme:light dark;
   --bg:light-dark(#f5f1ee,#151112);--line:light-dark(#e6dfdb,#2e2629);
   --card:light-dark(#ffffff,#1b1214);--ink:light-dark(#2a1214,#fbeef0);
-  --soft:light-dark(#6b4a4d,#c9adb1);--yes:#2f8f4e;--yesd:#22713b}
+  --soft:light-dark(#6b4a4d,#c9adb1);--yes:#2f8f4e}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;height:100dvh}
@@ -39,13 +42,12 @@ button:focus-visible{outline:3px solid #f2b705;outline-offset:3px}
 #no{background:transparent;border:1.5px solid light-dark(#4a4a4a,#9a9a9a);color:var(--ink);z-index:5;
   transition:left .25s ease,top .25s ease}
 #no.free{position:absolute}
-.hint{font-size:14px;color:var(--soft);margin:16px 0 0;min-height:1.5em}
 .done{display:none}
 .card.yes .ask{display:none}.card.yes .done{display:block}
 .done h1{color:var(--yes)}
 .heart{position:fixed;pointer-events:none;width:22px;height:22px;z-index:9;animation:fall 2.6s ease-in forwards}
 @keyframes fall{to{transform:translateY(105vh) rotate(260deg);opacity:.2}}
-@media(prefers-reduced-motion:reduce){.heart{animation:none}#no{transition:none}.heart{display:none}}
+@media(prefers-reduced-motion:reduce){#no{transition:none}.heart{display:none}}
 </style>
 </head>
 <body>
@@ -76,7 +78,6 @@ button:focus-visible{outline:3px solid #f2b705;outline-offset:3px}
   const card = document.getElementById('card');
   const yes = document.getElementById('yes');
   const no = document.getElementById('no');
-  let tries = 0;
 
   function escape(px, py) {
     const pad = 14;
@@ -107,7 +108,6 @@ button:focus-visible{outline:3px solid #f2b705;outline-offset:3px}
     } while (guard < 60);
     no.style.left = x + 'px';
     no.style.top = y + 'px';
-    tries++;
   }
 
   function fromEvent(e) {
