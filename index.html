@@ -44,7 +44,7 @@ button:focus-visible{outline:3px solid #f2b705;outline-offset:3px}
 #no.free{position:absolute}
 .done{display:none}
 .card.yes .ask{display:none}.card.yes .done{display:block}
-.done h1{color:var(--yes)}
+.done h1{color:var(--yes);font-size:clamp(40px,11vw,52px);line-height:1.15}
 .heart{position:fixed;pointer-events:none;width:22px;height:22px;z-index:9;animation:fall 2.6s ease-in forwards}
 @keyframes fall{to{transform:translateY(105vh) rotate(260deg);opacity:.2}}
 @media(prefers-reduced-motion:reduce){#no{transition:none}.heart{display:none}}
@@ -68,7 +68,7 @@ button:focus-visible{outline:3px solid #f2b705;outline-offset:3px}
   </section>
 
   <section class="done" aria-live="polite">
-    <h1>It's a date!</h1>
+    <h1>I know you are looking forward to seeing Z</h1>
     <p>Please respond in WeChat to confirm.</p>
   </section>
 </main>
